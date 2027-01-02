@@ -16,7 +16,7 @@ describe('RSS view', () => {
         const item = { title: 'Article', doi: '10.1234/ab&cd' };
         const html = renderToString(<RSS data={{ title: 'Feed', item: [item] }} />);
         expect(html).toContain('xmlns:dc="http://purl.org/dc/elements/1.1/"');
-        expect(html).toContain('<dc:identifier>10.1234/ab&amp;cd</dc:identifier>');
+        expect(html).toContain('<dc:identifier>doi:10.1234/ab&amp;cd</dc:identifier>');
         expect(html).not.toContain('<dc:creator>');
     });
 
@@ -113,6 +113,12 @@ describe('RSS view', () => {
 
         expect(html).toContain('xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"');
         expect(html).toContain(`<itunes:duration>${duration}</itunes:duration>`);
+    });
+
+    it.each([true, false])('renders the boolean itunes explicit value %s', (explicit) => {
+        const html = renderToString(<RSS data={{ title: 'Podcast', itunes_author: 'Host', itunes_explicit: explicit }} />);
+
+        expect(html).toContain(`<itunes:explicit>${explicit}</itunes:explicit>`);
     });
 
     it('uses the first attachment when no explicit enclosure is provided', () => {
